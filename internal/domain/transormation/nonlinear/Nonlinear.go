@@ -30,10 +30,20 @@ func registerNonlinear(nl nonLinear) {
 type Transformer struct {
 	usage  []nonLinear
 	weight []float64
-	rand   *rand.Rand
 }
 
-func NewTransformer(usage []string, weight []float64, seed int64) (*Transformer, error) {
+func NewTransformer() (*Transformer, error) {
+	tr := &Transformer{}
+	tr.usage = make([]nonLinear, len(listNonlinear))
+	copy(tr.usage, listNonlinear)
+	tr.weight = make([]float64, len(listNonlinear))
+	for i := range tr.weight {
+		tr.weight[i] = 1.0
+	}
+	return tr, nil
+}
+
+func NewTransformerConf(usage []string, weight []float64) (*Transformer, error) {
 	tr := &Transformer{}
 	for _, name := range usage {
 		err := tr.addNonLinear(name)
@@ -51,12 +61,11 @@ func NewTransformer(usage []string, weight []float64, seed int64) (*Transformer,
 		tr.weight = append(tr.weight, newWeight)
 		prev = newWeight
 	}
-	tr.rand = rand.New(rand.NewSource(seed))
 	return tr, nil
 }
 
-func (tr *Transformer) Transform(x, y float64) (float64, float64) {
-	r := tr.rand.Float64() * tr.weight[len(tr.weight)-1]
+func (tr *Transformer) Transform(rand *rand.Rand, x, y float64) (float64, float64) {
+	r := rand.Float64() * tr.weight[len(tr.weight)-1]
 	for i, w := range tr.weight {
 		if r <= w {
 			return tr.usage[i].Transform(x, y)

@@ -11,3 +11,7 @@ func (st *sinusoidalTransformation) Transform(x, y float64) (float64, float64) {
 func (st *sinusoidalTransformation) Name() string {
 	return "sinusoidal"
 }
+
+func init() {
+	registerNonlinear(&sinusoidalTransformation{})
+}
