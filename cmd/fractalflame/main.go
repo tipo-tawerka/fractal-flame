@@ -1,5 +1,13 @@
 package main
 
+import (
+	"hw4/cmd/fractalflame/cmd"
+	"log"
+)
+
 func main() {
-	// TODO: write your code here
+	err := cmd.Execute()
+	if err != nil {
+		log.Fatal(err)
+	}
 }
