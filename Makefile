@@ -1,19 +1,24 @@
 COVERAGE_FILE ?= coverage.out
 
-TARGET ?= fractalflame # CHANGE THIS TO YOUR BINARY NAME
+TARGET ?= main # CHANGE THIS TO YOUR BINARY NAME
 
 .PHONY: build
 build:
 	@echo "Выполняется go build для таргета ${TARGET}"
-	@mkdir -p .bin
-	@go build -o ./bin/${TARGET} ./cmd/${TARGET}
+	@mkdir -p bin
+	@go build -o bin/${TARGET} ./cmd/fractalflame/main.go
 
 ## test: run all tests
 .PHONY: test
 test:
-	@go test -coverpkg='github.com/es-debug/backend-academy-2024-go-template/...' --race -count=1 -coverprofile='$(COVERAGE_FILE)' ./...
+	@go test -coverpkg='hw4/...' --race -count=1 -coverprofile='$(COVERAGE_FILE)' ./...
 	@go tool cover -func='$(COVERAGE_FILE)' | grep ^total | tr -s '\t'
 
+## benchmark: run performance benchmark tests
+.PHONY: benchmark
+benchmark:
+	@echo "Запуск benchmark тестов производительности..."
+	@go test -bench=BenchmarkGenerator_PerformanceComparison -benchtime=5s -count=1 ./internal/domain/generate
 ## lint: run golangci-lint
 .PHONY: lint
 lint:

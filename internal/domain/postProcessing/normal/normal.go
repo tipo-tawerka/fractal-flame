@@ -6,15 +6,27 @@ import (
 	"image/color"
 )
 
+// PostNormal реализует постобработку изображения с линейной нормализацией.
+// Применяет простое линейное масштабирование интенсивности пикселей
+// на основе отношения счётчика пикселя к максимальному счётчику.
 type PostNormal struct {
 	img    *flame.Image
 	result *image.RGBA
 	mx     uint64
 }
 
+// Process применяет линейную нормализацию к изображению фрактала.
+// Параметры:
+//   - img: исходное изображение с накопленными значениями пикселей
+//
+// Возвращает готовое изображение в формате RGBA.
+// Возвращает nil, если входное изображение nil.
 func (pn *PostNormal) Process(img *flame.Image) *image.RGBA {
+	if img == nil {
+		return nil
+	}
 	pn.img = img
-	pn.maxCount()
+	pn.mx = img.MaxCount()
 	pn.result = image.NewRGBA(image.Rect(0, 0, img.Width(), img.Height()))
 	w := img.Width()
 	h := img.Height()
@@ -26,23 +38,12 @@ func (pn *PostNormal) Process(img *flame.Image) *image.RGBA {
 	return pn.result
 }
 
-func (pn *PostNormal) maxCount() {
-	w := pn.img.Width()
-	h := pn.img.Height()
-	for y := range h {
-		for x := range w {
-			pixel := pn.img.GetPixel(x, y)
-			if pixel.Counter > pn.mx {
-				pn.mx = pixel.Counter
-			}
-		}
-	}
-}
-
+// normalize применяет линейную нормализацию к пикселю с координатами (x, y).
+// Использует формулу: alpha = counter / max_counter
+// Чёрный цвет (0, 0, 0) устанавливается для пикселей с нулевым счётчиком.
 func (pn *PostNormal) normalize(x, y int) {
 	pixel := pn.img.GetPixel(x, y)
 
-	// Проверка на пустой пиксель
 	if pixel.Counter == 0 {
 		pn.result.SetRGBA(x, y, color.RGBA{R: 0, G: 0, B: 0, A: 255})
 		return
@@ -50,13 +51,14 @@ func (pn *PostNormal) normalize(x, y int) {
 
 	alpha := float64(pixel.Counter) / float64(pn.mx)
 
-	// Сначала делим на Counter (чтобы получить средний цвет), потом умножаем на яркость
 	r := pn.toUint8((pixel.R / float64(pixel.Counter)) * alpha)
 	g := pn.toUint8((pixel.G / float64(pixel.Counter)) * alpha)
 	b := pn.toUint8((pixel.B / float64(pixel.Counter)) * alpha)
 	pn.result.SetRGBA(x, y, color.RGBA{R: r, G: g, B: b, A: 255})
 }
 
+// toUint8 преобразует нормализованное значение (0..1) в uint8 (0..255).
+// Значения вне диапазона [0, 1] обрезаются до границ.
 func (pn *PostNormal) toUint8(val float64) uint8 {
 	if val > 1.0 {
 		val = 1.0

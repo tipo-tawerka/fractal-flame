@@ -1,33 +1,77 @@
 package dto
 
+// Config представляет полную конфигурацию для генерации фрактального пламени.
+// Все поля являются указателями для поддержки частичной конфигурации через JSON,
+// где незаполненные поля могут быть переопределены значениями по умолчанию.
 type Config struct {
-	Size       *Size          `json:"size"`
-	Iterations *int           `json:"iteration_count"`
-	Output     *string        `json:"output_path"`
-	Threads    *int           `json:"threads"`
-	Seed       *int64         `json:"seed"`
-	Gamma      *float64       `json:"gamma"`
-	IsGamma    *bool          `json:"gamma_correction"`
-	Symmetric  *int           `json:"symmetry_level"`
-	Functions  []Function     `json:"functions"`
-	Affine     []AffineParams `json:"affine_params"`
+	// Size определяет размеры выходного изображения в пикселях
+	Size *Size `json:"size"`
+
+	// Iterations задаёт количество итераций алгоритма генерации.
+	// Большее значение приводит к более детализированному изображению
+	Iterations *int `json:"iteration_count"`
+
+	// Output указывает путь к выходному PNG-файлу
+	Output *string `json:"output_path"`
+
+	// Threads определяет количество потоков для параллельной генерации
+	Threads *int `json:"threads"`
+
+	// Seed - начальное значение генератора случайных чисел.
+	// Одинаковый seed с одинаковыми параметрами даёт воспроизводимый результат
+	Seed *int64 `json:"seed"`
+
+	// Gamma - значение гамма-коррекции (обычно 2.2 для sRGB)
+	Gamma *float64 `json:"gamma"`
+
+	// IsGamma определяет, применять ли гамма-коррекцию к изображению.
+	// Если false, используется обычная нормализация
+	IsGamma *bool `json:"gamma_correction"`
+
+	// Symmetric задаёт уровень вращательной симметрии фрактала.
+	// Значение N создаёт N-кратную симметрию вокруг центра
+	Symmetric *int `json:"symmetry_level"`
+
+	// Functions содержит список нелинейных функций преобразования с их весами
+	Functions []Function `json:"functions"`
+
+	// Affine содержит список параметров аффинных преобразований
+	Affine []AffineParams `json:"affine_params"`
 }
 
+// Size определяет размеры изображения в пикселях.
 type Size struct {
-	Width  *int `json:"width"`
+	// Width - ширина изображения в пикселях
+	Width *int `json:"width"`
+
+	// Height - высота изображения в пикселях
 	Height *int `json:"height"`
 }
 
+// Function представляет нелинейную функцию преобразования с её весом.
+// Вес определяет вероятность выбора функции при генерации.
 type Function struct {
-	Name   *string  `json:"name"`
+	// Name - название функции преобразования
+	// (linear, sinusoidal, spherical, swirl, horseshoe)
+	Name *string `json:"name"`
+
+	// Weight - вес функции, определяющий частоту её использования.
+	// Больший вес означает более частое применение функции
 	Weight *float64 `json:"weight"`
 }
 
+// AffineParams содержит коэффициенты аффинного преобразования.
+// Преобразование имеет вид:
+//
+//	x' = a*x + b*y + c
+//	y' = d*x + e*y + f
+//
+// где a, b, c, d, e, f - коэффициенты преобразования.
 type AffineParams struct {
-	A *float64 `json:"a"`
-	B *float64 `json:"b"`
-	C *float64 `json:"c"`
-	D *float64 `json:"d"`
-	E *float64 `json:"e"`
-	F *float64 `json:"f"`
+	A *float64 `json:"a"` // Коэффициент масштабирования/вращения по X
+	B *float64 `json:"b"` // Коэффициент сдвига-смешивания X от Y
+	C *float64 `json:"c"` // Коэффициент сдвига по X
+	D *float64 `json:"d"` // Коэффициент смешивания Y от X
+	E *float64 `json:"e"` // Коэффициент масштабирования/вращения по Y
+	F *float64 `json:"f"` // Коэффициент сдвига по Y
 }
