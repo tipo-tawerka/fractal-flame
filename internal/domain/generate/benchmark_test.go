@@ -23,37 +23,28 @@ func BenchmarkGenerator_PerformanceComparison(b *testing.B) {
 	require.NoError(b, err)
 
 	const (
-		width      = 800
-		height     = 600
-		iterations = 50000
+		width      = 1920
+		height     = 1080
+		iterations = 10000000
+		seed       = int64(1000)
 	)
 
 	threadCounts := []int{1, 2, 4, 8}
 
-	// Выполняем benchmark тесты с подробными метриками
+	// Генерируем изображение один раз для каждого количества потоков
 	for _, threads := range threadCounts {
 		b.Run(fmt.Sprintf("Threads_%d", threads), func(b *testing.B) {
 			gen, err := NewGenerator(width, height, threads, 1, *lin, *nl, logger)
 			require.NoError(b, err)
 
-			var totalTime time.Duration
 			b.ResetTimer()
-
 			start := time.Now()
-			for i := 0; i < b.N; i++ {
-				iterStart := time.Now()
-				_, err := gen.Generate(iterations, int64(1000))
-				require.NoError(b, err)
-				totalTime += time.Since(iterStart)
-			}
+
+			_, err = gen.Generate(iterations, seed)
+			require.NoError(b, err)
+
 			elapsed := time.Since(start)
-
-			// Вычисляем различные метрики
-			avgTimePerOp := totalTime / time.Duration(b.N)
-
-			// Добавляем кастомные метрики
-			b.ReportMetric(float64(avgTimePerOp.Nanoseconds())/1e6, "ms/op")
-			b.ReportMetric(elapsed.Seconds(), "total_time_sec")
+			b.ReportMetric(elapsed.Seconds()*1000, "ms")
 		})
 	}
 }

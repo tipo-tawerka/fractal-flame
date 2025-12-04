@@ -106,6 +106,9 @@ func TestGenerator_Generate_WriteImageError(t *testing.T) {
 	err := generator.Generate(functions, affine)
 
 	assert.Error(t, err)
+	if err == nil {
+		t.Fatal("expected an error but got nil")
+	}
 	assert.Contains(t, err.Error(), "write error")
 	mockWriter.AssertExpectations(t)
 }

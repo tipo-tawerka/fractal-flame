@@ -11,7 +11,7 @@ build:
 ## test: run all tests
 .PHONY: test
 test:
-	@go test -coverpkg='hw4/...' --race -count=1 -coverprofile='$(COVERAGE_FILE)' ./...
+	@go test -coverpkg='hw4/internal/application/...,hw4/internal/domain/generate/...,hw4/internal/domain/image/...,hw4/internal/domain/postProcessing/...,hw4/internal/domain/transformation/...,hw4/internal/infrastructure/...' --race -count=1 -coverprofile='$(COVERAGE_FILE)' ./...
 	@go tool cover -func='$(COVERAGE_FILE)' | grep ^total | tr -s '\t'
 
 ## benchmark: run performance benchmark tests

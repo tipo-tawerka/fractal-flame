@@ -184,8 +184,8 @@ func TestTransformer_Transform(t *testing.T) {
 
 	newX, newY := tr.Transform(rnd, x, y)
 
-	isLinear := newX == x && newY == y
-	isSinusoidal := math.Abs(newX-math.Sin(x)) < 0.001 && math.Abs(newY-math.Sin(y)) < 0.001
+	isLinear := (newX == x && newY == y)
+	isSinusoidal := (math.Abs(newX-math.Sin(x)) < 0.001 && math.Abs(newY-math.Sin(y)) < 0.001)
 
 	assert.True(t, isLinear || isSinusoidal, "Result should match one of the transformations")
 }

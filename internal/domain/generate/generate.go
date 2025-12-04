@@ -157,8 +157,7 @@ func (g *Generator) singleThreadedGenerate(iterations int, rnd *rand.Rand, log z
 func (g *Generator) drawSymmetryPoints(img *image.Image, x, y float64, p image.Colors) error {
 	xBorder, yBorder := g.getBorders(g.width, g.height)
 	for i := 0; i < g.symmetry; i++ {
-		var angle float64
-		angle = float64(i) * 2 * math.Pi / float64(g.symmetry)
+		angle := float64(i) * 2 * math.Pi / float64(g.symmetry)
 		sinAngle := math.Sin(angle)
 		cosAngle := math.Cos(angle)
 		newX := x*cosAngle - y*sinAngle
